@@ -426,6 +426,7 @@ hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/music-applet")) -- ~/Git/music-applet, toggles
+hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("$HOME/.config/hypr/audio-fix.sh")) -- reset audio/bluetooth
 
 
 
