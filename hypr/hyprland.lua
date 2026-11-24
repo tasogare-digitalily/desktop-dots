@@ -156,6 +156,7 @@ hl.on("hyprland.start", function ()
   hl.env("ELECTRON_OZONE_PlATFORM_HINT", "wayland")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("sleep 3 && discord", { workspace = "special:discord silent" })
+  hl.exec_cmd("~/.config/hypr/locked-sleep.sh") -- sleep after 15 min locked (noctalia's timers miss this)
   hl.exec_cmd("sleep 4 && bash ~/.config/hypr/spotify-spicetify.sh", { workspace = "special:spotify silent" })
   hl.exec_cmd("sleep 5 && steam", { workspace = "special:steam silent" })
   hl.exec_cmd("sleep 9 && thunderbird", { workspace = "special:mail silent" })
@@ -346,6 +347,7 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
+        allow_session_lock_restore = true, -- lets noctalia re-take the lock if hyprland restarts while locked
     },
 })
 
@@ -419,12 +421,13 @@ hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd("firefox -private-window"))
 
 -- noctalia binds
-hl.bind(mainMod .. "+ SUPER_L", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"))
+hl.bind(mainMod .. " + SUPER_L", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"), { release = true })
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("noctalia msg session lock"))
 hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd("noctalia msg panel-toggle wallpaper"))
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("noctalia msg panel-toggle session"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region --annotate"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/music-applet")) -- ~/Git/music-applet, toggles
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("$HOME/.config/hypr/audio-fix.sh")) -- reset audio/bluetooth
 
