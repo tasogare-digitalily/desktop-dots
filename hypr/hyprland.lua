@@ -389,6 +389,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-regi
 hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region --annotate"))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("$HOME/.local/bin/music-applet")) -- ~/Git/music-applet, toggles
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("noctalia msg panel-toggle digitalily/spotify-overlay:overlay")) -- spotify overlay, toggles
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("noctalia msg panel-toggle nightwatch75/todo:panel")) -- to-do list, toggles
 local dropkitty = "$HOME/.local/state/noctalia/plugins/materialized/community/dropkitty/bin/dropkitty"
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(dropkitty .. " toggle")) -- drop-down terminal
 
