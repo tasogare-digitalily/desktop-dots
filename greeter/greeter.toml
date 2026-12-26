@@ -1,0 +1,33 @@
+# Noctalia greeter settings for kouryuudou. Colours come from Noctalia's sync (sync.toml).
+
+[appearance]
+hide_logo = true
+scheme_selector_position = "hidden"
+password_style = "random"
+font_family = "CozetteJP" # install.sh puts it where the greeter can read it
+
+# Solid background: a full tint covers the wallpaper with the theme's background
+# colour, which Noctalia picks from that wallpaper. Synced wallpapers are per screen,
+# so each screen needs its own entry.
+[appearance.wallpaper]
+tint = 1.0
+
+[appearance.wallpapers.DP-1]
+tint = 1.0
+
+[appearance.wallpapers.DP-2]
+tint = 1.0
+
+# The machine's name above the clock. The weekday is Japanese because
+# /etc/greetd/config.toml starts the greeter with LC_TIME=ja_JP.UTF-8.
+[clock]
+time_format = '虹龍洞\n{:%H:%M}'
+date_format = '%Y年%-m月%-d日（%a）'
+
+# Both 4K screens, as in hypr/hyprland.lua
+[output]
+layout = "DP-1:0,0; DP-2:1920,0"
+scales = "DP-1:2; DP-2:2"
+
+[idle]
+timeout = 300
