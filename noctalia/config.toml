@@ -287,6 +287,11 @@ wallpaper_scheme = "vibrant"
         input_path = "/home/digitalily/.config/quickshell/peek/colors.template"
         output_path = "/home/digitalily/.cache/peek/colors.json"
 
+        [theme.templates.user.dropkitty]
+        input_path = "/home/digitalily/.config/hypr/dropkitty-color.template"
+        output_path = "/home/digitalily/.cache/dropkitty/color"
+        post_hook = "bash '/home/digitalily/.config/hypr/dropkitty-bg.sh'"
+
 [wallpaper]
 directory = "/home/digitalily/wallpapers/walls"
 transition_on_startup = true
