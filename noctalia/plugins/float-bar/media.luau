@@ -39,7 +39,7 @@ end
 
 -- A title too long for its space scrolls while the song plays: it rests for a moment, then
 -- goes round once. Two copies follow each other, so the loop has no jump.
-local TITLE, GAP, SPEED, REST_MS = 136, 40, 30, 2500 -- pixels, pixels a second
+local TITLE, GAP, SPEED, REST_MS = 170, 40, 30, 2500 -- pixels, pixels a second
 local player, readAt = nil, 0
 local scrolling, startedAt = nil, 0
 
@@ -88,12 +88,12 @@ function update()
   local titleView = title(p, playing)
   noctalia.setUpdateInterval(scrolling and 33 or 1000)
 
-  local width, tall = px.even(300), noctalia.getSetting("bar.float.thickness") or 32
-  barWidget.render(ui.column({ width = width, height = snap(tall), justify = "end" }, { -- fixed width, so it stays centred
+  local width, tall = px.even(384), noctalia.getSetting("bar.float.thickness") or 32
+  barWidget.render(ui.column({ width = width, height = snap(tall), justify = "end" }, { -- fixed width, so it stays centred; fits the longest title, artist and time at 2x
     ui.row({ width = width, height = snap(tall - 4), gap = snap(9), paddingH = snap(8), align = "center" }, {
       cover(snap(18), snap(5)),
       titleView,
-      ui.label({ text = artist, fontSize = px.font(14), color = "on_surface_variant", maxWidth = snap(68), maxLines = 1 }),
+      ui.label({ text = artist, fontSize = px.font(14), color = "on_surface_variant", maxWidth = snap(85), maxLines = 1 }),
       ui.box({ flexGrow = 1, height = 1 }),
       ui.label({ text = time(p.positionMs), fontSize = px.font(14), color = "on_surface_variant" }),
       ui.row({ height = snap(tall - 4), align = "center", onClick = function() noctalia.runAsync({ "noctalia", "msg", "media", "toggle" }) end }, {
