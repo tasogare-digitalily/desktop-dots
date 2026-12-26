@@ -87,7 +87,7 @@ hl.env("QT_SCALE_FACTOR", "1.5")
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "thunar"
+local fileManager = "command -v luciole >/dev/null && exec luciole || exec thunar" -- thunar until luciole is installed
 
 
 -------------------
@@ -703,3 +703,62 @@ hl.window_rule({
 -- pcall keeps this config working if the file doesn't exist yet.
 local themed, noctalia = pcall(function() return require("noctalia") end)
 if themed then noctalia.apply_theme() end
+
+-- notes: slide in from the right. Noctalia doesn't animate it, as it's a persistent panel
+-- (that's what lets it lock without redrawing). All its panels share one namespace, so the
+-- rule is only on while notes is open. The bar icon and SUPER + N run this, see noctalia/config.toml.
+local notesSlide = hl.layer_rule({
+  name = "notes-slide",
+  match = { namespace = "^noctalia-panel$" },
+  no_anim = false,
+  animation = "slide right",
+})
+notesSlide:set_enabled(false)
+local notesCheck = 0
+local function endNotesSlide()
+  notesCheck = notesCheck + 1
+  local check = notesCheck
+  hl.timer(function()
+    if check ~= notesCheck then return end
+    for _, layer in ipairs(hl.get_layers()) do
+      if layer.namespace == "noctalia-panel" and layer.mapped ~= false then return end
+    end
+    notesSlide:set_enabled(false)
+  end, { timeout = 700, type = "oneshot" })
+end
+function toggleNotes()
+  notesSlide:set_enabled(true)
+  hl.exec_cmd("noctalia msg panel-toggle digitalily/notes:panel")
+  endNotesSlide()
+end
+hl.on("layer.closed", function(layer)
+  if layer and layer.namespace == "noctalia-panel" then endNotesSlide() end
+end)
+hl.layer_rule({
+  name = "notes-background", -- fades itself
+  match = { namespace = "^noctalia-plugin:digitalily/notes:.*$" },
+  no_anim = true,
+})
+
+hl.bind(mainMod .. " + N", toggleNotes)
+
+-- picture-in-picture: a live copy of a window, for a video on another workspace. It slides
+-- in and out by itself, see quickshell/peek/shell.qml
+hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("$HOME/.config/quickshell/peek/toggle.sh"))
+hl.layer_rule({
+  name = "peek",
+  match = { namespace = "^peek$" },
+  no_anim = true,
+})
+-- Firefox's popped out videos stay out of sight, as peek is what shows them
+hl.window_rule({
+  name = "firefox-popout",
+  match = { class = "^firefox$", title = "^Picture-in-Picture$" },
+  workspace = "special:popout silent",
+  float = true,
+  size = { 1280, 720 },
+  no_initial_focus = true,
+})
+
+-- switch between the everyday bar and Float (noctalia/float.toml)
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("$HOME/.config/noctalia/bar-toggle.sh"))
