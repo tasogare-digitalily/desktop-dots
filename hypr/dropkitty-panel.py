@@ -9,11 +9,15 @@
 # one, this makes a new panel on the right one and moves the tabs over. What runs in them
 # carries on. If that fails it just opens where it was.
 #
-# Also hides kitty's own background, which would fill in the rounded corners of the
-# image from dropkitty-bg.sh. The image has the opacity from dropkitty's settings.
+# Rounds its bottom corners. Neither Hyprland nor kitty can do that to a panel, so this draws
+# a background image with round corners, in the theme's colour and with dropkitty's opacity,
+# and hides kitty's own background, which would fill them in. It's redrawn when the theme or
+# the size changes.
 import json
 import os
+import struct
 import subprocess
+import zlib
 
 import kitty.boss
 import kitty.fast_data_types as fdt
@@ -21,6 +25,7 @@ from kitty.types import LayerShellConfig
 
 DURATION = 0.55  # seconds, how long Hyprland takes to move it (layersIn in hyprland.lua)
 BAR = 48  # extra logical pixels, to clear the bar
+RADIUS = 16  # logical pixels
 IMAGE = os.path.expanduser("~/.cache/dropkitty/background.png")
 
 _hide_or_show = fdt.toggle_os_window_visibility
@@ -28,6 +33,7 @@ _apply_options = kitty.boss.apply_options_update
 _sliding = {}  # os window id -> (timer, its normal settings)
 _hidden = set()
 _monitor = {}  # os window id -> monitor it's on
+_drawn = {}  # os window id -> what its background was drawn with
 
 
 def _focused():
@@ -81,7 +87,8 @@ def _move(wid):
     if active:
         active.make_active()
     _monitor.pop(wid, None)
-    clear_background()
+    _drawn.pop(wid, None)
+    draw_backgrounds()
     return True
 
 
@@ -111,25 +118,60 @@ def toggle(wid, visible=None, *args, **kwargs):
     return _hide_or_show(wid, visible, *args, **kwargs)
 
 
-def clear_background():
-    if os.path.exists(IMAGE):
-        for wid in fdt.get_boss().os_window_map:
+def _image(width, height, radius, rgb, alpha):
+    """A PNG of one colour with round bottom corners."""
+    color = bytes(rgb)
+    rows = [b"\0" + (color + bytes([alpha])) * width] * (height - radius)
+    for y in range(radius):
+        # how much of each pixel in the corner is inside the circle
+        inside = [min(1, max(0, radius + 0.5 - ((radius - x - 0.5) ** 2 + (y + 0.5) ** 2) ** 0.5)) for x in range(radius)]
+        left = [color + bytes([round(alpha * i)]) for i in inside]
+        rows.append(b"\0" + b"".join(left) + (color + bytes([alpha])) * (width - 2 * radius) + b"".join(reversed(left)))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(b"".join(rows), 1)) + chunk(b"IEND", b"")
+
+
+def draw_backgrounds(again=False):
+    boss, opts = fdt.get_boss(), fdt.get_options()
+    color = opts.background
+    for wid in boss.os_window_map:
+        try:
+            size = fdt.get_os_window_size(wid)
+            width, height = size["framebuffer_width"], size["framebuffer_height"]
+            look = (width, height, (color.red, color.green, color.blue), round(opts.background_opacity * 255))
+            radius = round(RADIUS * width / size["width"])
+            if width < 2 * radius or height < radius:
+                continue
+            if again or _drawn.get(wid) != look:
+                png = _image(width, height, radius, look[2], look[3])
+                with open(IMAGE + ".tmp", "wb") as f:  # what it starts with next time
+                    f.write(png)
+                os.replace(IMAGE + ".tmp", IMAGE)
+                boss.set_background_image(IMAGE, (wid,), False, "scaled", png)
+                _drawn[wid] = look
             fdt.change_background_opacity(wid, 0.0)
+        except Exception as e:
+            print("dropkitty-panel:", e)
 
 
 def apply_options():  # a config reload, such as a theme change, resets the opacity
     _apply_options()
-    clear_background()
+    draw_backgrounds(True)
 
 
 def on_resize(boss, window, data):  # also runs when a window opens
-    clear_background()
+    draw_backgrounds()
 
 
 def on_load(boss, data):  # runs for every new shell, so only the first counts
     if hasattr(fdt, "dropkitty_panel"):
         return
     fdt.dropkitty_panel = True
+    os.makedirs(os.path.dirname(IMAGE), exist_ok=True)
     kitty.boss.apply_options_update = apply_options
     if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         return
