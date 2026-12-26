@@ -41,8 +41,9 @@ entry = "button.luau"
 [[panel]]
 id = "panel"
 entry = "panel.luau"
-width = 280
+# sized for 2x screens, where the contents are 315 wide plus 28 of padding (280 x 600 at 1.25x)
+width = 343
 height = "content"
-max_height = 600
+max_height = 750
 placement = "attached"
 open_near_click = true

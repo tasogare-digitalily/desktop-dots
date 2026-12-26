@@ -53,7 +53,7 @@ end
 local TITLE, COUNT, LINE, GAP, PAD, CARD_GAP, FOOTER = 16, 29, 17, 8, 12, 10, 28
 local ROWS = PAD + TITLE + GAP + COUNT + GAP
 local CARD = ROWS + 3 * LINE + 2 * GAP + PAD
-local CONTENT = 252 -- the panel's width in plugin.toml without its padding
+local CONTENT = 315 -- the panel's width in plugin.toml without its padding
 local TIP_LINE = 15
 local hovered, tips = nil, {}
 local draw
