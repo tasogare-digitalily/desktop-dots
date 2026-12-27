@@ -1,11 +1,28 @@
 --!nonstrict
--- Updates waiting. The arch-updater plugin does the checking; this reads the package list its check leaves behind.
+-- Updates waiting. The arch-updater plugin does the checking; this copies the package list its check leaves behind.
+-- It needs the copy because the original is in /tmp, where a cleanup can delete it between checks.
 local px = require("./pixels.luau")
 local DB = "/tmp/checkup-db-"
 local COUNT = [[
 export LC_ALL=C
 count() { grep -v '\[ignored\]' | grep -c .; }
-echo "pacman=$(pacman -Qu --dbpath "]] .. DB .. [[$(id -u)" 2>/dev/null | count)"
+list="]] .. DB .. [[$(id -u)"; copy="${XDG_CACHE_HOME:-$HOME/.cache}/float-bar/packages"
+# prints the count, or fails if a list is missing or broken, which pacman would count as no updates
+pacman_count() {
+  log=$(mktemp); found=$(timeout 10 pacman -Qu --dbpath "$1" 2>"$log" </dev/null); code=$?
+  grep -qE 'does not exist|could not|failed to' "$log" && code=124; rm -f "$log"
+  [ "$code" -lt 2 ] || return 1
+  printf '%s\n' "$found" | count || true # no updates isn't a failure
+}
+mkdir -p "${copy%/*}"; exec 9>"$copy.lock"; flock -w 45 9 # each monitor's bar runs this, so take turns
+if [ -d "$list/sync" ]; then
+  for _ in $(seq 30); do [ -e "$list/db.lck" ] || break; sleep 1; done # a check is still running
+  new="$copy.$$"; mkdir -p "$new" && ln -s /var/lib/pacman/local "$new/local"
+  if cp -r "$list/sync" "$new/" 2>/dev/null && pacman_count "$new" >/dev/null; then rm -rf "$copy"; mv -T "$new" "$copy" 2>/dev/null; fi
+  rm -rf "$new"
+fi
+n=$(pacman_count "$copy") && echo "pacman=$n"
+exec 9>&-
 if command -v yay >/dev/null; then
   err=$(mktemp); out=$(yay -Qua 2>"$err") || [ ! -s "$err" ] && echo "aur=$(printf '%s\n' "$out" | count)"; rm -f "$err"
 fi
@@ -30,20 +47,26 @@ local function render()
 end
 
 local function count()
-  if counting then return end
+  if counting then return false end
   counting, countedAt = true, os.time()
   counting = noctalia.runAsync(COUNT, function(r)
     counting = false
     for key, n in r.stdout:gmatch("(%a+)=(%d+)") do counts[key] = tonumber(n) end
     render()
-  end, 60000)
+  end, 90000)
+  return counting
 end
 
--- changes when a check finds a new list, or a package is installed, updated or removed
+-- changes when a check finds a new list, or a package or Flatpak is installed, updated or removed
 local function stamp()
   local list = noctalia.fileInfo(DB .. uid .. "/sync")
   local installed = noctalia.fileInfo("/var/lib/pacman/local")
-  return (list and list.mtime or 0) .. " " .. (installed and installed.mtime or 0)
+  local parts = { list and list.mtime or 0, installed and installed.mtime or 0 }
+  for _, dir in { "/var/lib/flatpak", noctalia.expandPath("~/.local/share/flatpak") } do
+    local changed = noctalia.fileInfo(dir .. "/.changed")
+    table.insert(parts, changed and changed.mtime or 0)
+  end
+  return table.concat(parts, " ")
 end
 
 function update()
@@ -51,8 +74,7 @@ function update()
   if not uid then return end
   local now = stamp()
   if now ~= seen or os.time() - countedAt >= 3600 then
-    seen = now
-    count()
+    if count() then seen = now end
   end
 end
 
