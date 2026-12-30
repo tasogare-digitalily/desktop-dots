@@ -761,6 +761,3 @@ hl.window_rule({
   size = { 1280, 720 },
   no_initial_focus = true,
 })
-
--- switch between the everyday bar and Float (noctalia/float.toml)
-hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("$HOME/.config/noctalia/bar-toggle.sh"))

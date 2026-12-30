@@ -4,11 +4,14 @@ config_version = 13
 enable_sounds = true
 sound_volume = 0.99999997764825821
 
+# The old bar, kept but turned off. To go back to it, set enabled = true here and
+# enabled = false under [bar.float] in float.toml.
 [bar.default]
+enabled = false
 background_opacity = 0.59999998658895493
 center = [ "clock", "workspaces" ]
 contact_shadow = true
-end = [ "clipboard", "network", "app-workspaces", "group:g3", "group:g2", "brightness", "battery", "control-center", "tray", "session" ]
+end = [ "clipboard", "network", "dropkitty", "app-workspaces", "group:g3", "mail", "group:g2", "brightness", "battery", "control-center", "tray", "session" ]
 font_family = "CozetteJP"
 margin_ends = 300
 radius = 80
@@ -370,6 +373,12 @@ enabled = false
 
 [widget.widget]
 type = "yuuto/arch-updater:widget"
+
+[widget.dropkitty]
+type = "lowcache/dropkitty:toggle"
+
+[widget.mail]
+type = "mdj2812/thunderbird-companion:mail"
 
 [widget.workspaces]
 label_source = "name"

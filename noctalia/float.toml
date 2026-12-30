@@ -1,7 +1,7 @@
-# The Float bar: one detached bar with wallpaper all round it. Off until bar-toggle.sh
-# (SUPER + B) turns it on. The everyday bar is bar.default in config.toml.
+# The Float bar: one detached bar with wallpaper all round it.
+# The old bar is bar.default in config.toml, turned off.
 # Everything but the bell and the tray is drawn by plugins/float-bar, with its own pixel
-# icons. The buttons still open the same panels and plugins as the everyday bar's.
+# icons. The buttons still open the same panels and plugins as the old bar's.
 #
 # Once per machine, as Noctalia keeps its plugin list outside this repo:
 #   noctalia msg plugins source add bar-styles path '~/.config/noctalia/plugins'
@@ -11,7 +11,7 @@
 # nightwatch75/todo, digitalily/app-workspaces, digitalily/notes and h465855hgg/lyrics.
 
 [bar.float]
-enabled = false
+enabled = true
 position = "top"
 thickness = 28
 margin_edge = 6
